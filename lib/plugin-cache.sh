@@ -62,7 +62,7 @@ compute_content_hash() {
       -not -name '.devrail.sha' \
       -print0 |
     LC_ALL=C sort -z |
-      xargs -0 sha256sum |
-      sha256sum |
-      cut -d' ' -f1)
+    xargs -0 sha256sum |
+    sha256sum |
+    cut -d' ' -f1)
 }
