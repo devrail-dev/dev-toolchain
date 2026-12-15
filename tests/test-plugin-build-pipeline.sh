@@ -293,9 +293,9 @@ run_extended_image() {
   RUN_EXIT=0
   RUN_OUT="$(cd "$ws" &&
     DEVRAIL_HOST_PLUGINS_CACHE="$(dirname "$ws")/host-cache" \
-    DEVRAIL_IMAGE="${IMAGE%:*}" \
-    DEVRAIL_TAG="${IMAGE##*:}" \
-    DEVRAIL_VERSION=1.10.0 \
+      DEVRAIL_IMAGE="${IMAGE%:*}" \
+      DEVRAIL_TAG="${IMAGE##*:}" \
+      DEVRAIL_VERSION=1.10.0 \
       make _extended-image 2>&1)" || RUN_EXIT=$?
 }
 
@@ -333,9 +333,9 @@ case5_tag="$(cat "$WORKDIR/case5/ws/.devrail/extended-image-tag")"
 # alongside the script in its slug-specific directory).
 docker run --rm "$case5_tag" \
   test -f "/opt/devrail/plugins/${case5_source}/.install-marker" || {
-  echo "FAIL [case5]: install_script did not run (marker file absent at /opt/devrail/plugins/${case5_source}/.install-marker)" >&2
-  exit 1
-}
+    echo "FAIL [case5]: install_script did not run (marker file absent at /opt/devrail/plugins/${case5_source}/.install-marker)" >&2
+    exit 1
+  }
 # Verify env var is set in the image.
 env_value="$(docker run --rm "$case5_tag" \
   printenv DEVRAIL_TEST_PLUGIN_VAR 2>/dev/null || true)"
@@ -522,14 +522,14 @@ assert_eq "2" "$plugin_section_count" "case10 plugin section count in Dockerfile
 # Sanity: both install scripts ran during build.
 docker run --rm "$case10_tag" \
   test -f "/opt/devrail/plugins/${case10_source_a}/.install-marker" || {
-  echo "FAIL [case10]: install_script for plugin A did not run" >&2
-  exit 1
-}
+    echo "FAIL [case10]: install_script for plugin A did not run" >&2
+    exit 1
+  }
 docker run --rm "$case10_tag" \
   test -f "/opt/devrail/plugins/${case10_source_b}/.install-marker" || {
-  echo "FAIL [case10]: install_script for plugin B did not run" >&2
-  exit 1
-}
+    echo "FAIL [case10]: install_script for plugin B did not run" >&2
+    exit 1
+  }
 
 # --- Case 11: end-to-end resolver → loader → build pipeline ---
 # Cases 5-10 bypass `make plugins-update` and hand-craft .devrail.lock to keep
@@ -580,10 +580,10 @@ case11_update_out="$(docker run --rm \
   -w /workspace \
   "$IMAGE" \
   make _plugins-update 2>&1)" || {
-  echo "FAIL [case11]: _plugins-update failed" >&2
-  echo "$case11_update_out" >&2
-  exit 1
-}
+    echo "FAIL [case11]: _plugins-update failed" >&2
+    echo "$case11_update_out" >&2
+    exit 1
+  }
 [ -r "$WORKDIR/case11/ws/.devrail.lock" ] || {
   echo "FAIL [case11]: .devrail.lock not written by _plugins-update" >&2
   echo "$case11_update_out" >&2

@@ -78,10 +78,10 @@ RUN git clone --depth 1 --branch 0.58.0 https://github.com/realm/SwiftLint.git /
     && rm -rf /tmp/SwiftLint
 
 # === Ruby builder stage ===
-# Provides Ruby 3.4 toolchain plus installed gems (rubocop, reek, brakeman,
+# Provides Ruby 4.0 toolchain plus installed gems (rubocop, reek, brakeman,
 # bundler-audit, rspec, sorbet). Debian bookworm ships Ruby 3.1 which cannot
 # parse modern Rails 7+ Gemfiles (`platforms: %i[mri windows]`) — see #25.
-FROM ruby:3.4-slim-bookworm AS ruby-builder
+FROM ruby:4.0-slim-bookworm AS ruby-builder
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential git \
     && rm -rf /var/lib/apt/lists/*
@@ -189,8 +189,8 @@ COPY --from=swift-builder /usr/local/bin/swiftlint /usr/local/bin/swiftlint
 COPY --from=jdk-builder /opt/java/openjdk /opt/java/openjdk
 ENV JAVA_HOME=/opt/java/openjdk
 
-# Copy Ruby 3.4 toolchain + installed gems from ruby-builder.
-# Mirrors the official ruby:3.4-slim-bookworm layout: binaries in /usr/local/bin,
+# Copy Ruby 4.0 toolchain + installed gems from ruby-builder.
+# Mirrors the official ruby:4.0-slim-bookworm layout: binaries in /usr/local/bin,
 # stdlib in /usr/local/lib/ruby, headers in /usr/local/include, and gems
 # (rubocop, reek, brakeman, bundler-audit, rspec, sorbet) in /usr/local/bundle.
 COPY --from=ruby-builder /usr/local/bin/ruby /usr/local/bin/ruby
@@ -204,11 +204,11 @@ COPY --from=ruby-builder /usr/local/bin/rdoc /usr/local/bin/rdoc
 COPY --from=ruby-builder /usr/local/bin/ri /usr/local/bin/ri
 COPY --from=ruby-builder /usr/local/bin/racc /usr/local/bin/racc
 COPY --from=ruby-builder /usr/local/lib/ruby /usr/local/lib/ruby
-COPY --from=ruby-builder /usr/local/lib/libruby.so.3.4 /usr/local/lib/libruby.so.3.4
-COPY --from=ruby-builder /usr/local/include/ruby-3.4.0 /usr/local/include/ruby-3.4.0
+COPY --from=ruby-builder /usr/local/lib/libruby.so.4.0 /usr/local/lib/libruby.so.4.0
+COPY --from=ruby-builder /usr/local/include/ruby-4.0.0 /usr/local/include/ruby-4.0.0
 COPY --from=ruby-builder /usr/local/bundle /usr/local/bundle
-RUN ln -sf libruby.so.3.4 /usr/local/lib/libruby.so.3.4.0 \
-    && ln -sf libruby.so.3.4 /usr/local/lib/libruby.so \
+RUN ln -sf libruby.so.4.0 /usr/local/lib/libruby.so.4.0.0 \
+    && ln -sf libruby.so.4.0 /usr/local/lib/libruby.so \
     && ldconfig
 # Bundler envvars. We DO NOT export BUNDLE_PATH at runtime — Bundler's
 # precedence is envvar > project `.bundle/config`, which silently

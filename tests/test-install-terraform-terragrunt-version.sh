@@ -45,6 +45,9 @@ done
 
 case "${url}" in
   https://api.github.com/repos/gruntwork-io/terragrunt/releases/latest)
+    if [[ "${DEVRAIL_TEST_API_FAIL:-}" == "1" ]]; then
+      exit 22
+    fi
     printf '{"tag_name":%s}\n' "${DEVRAIL_TEST_TAG_JSON:-null}"
     ;;
   https://github.com/gruntwork-io/terragrunt/releases/download/*)
@@ -100,5 +103,6 @@ assert_fallback_for() {
 
 assert_fallback_for null ""
 assert_fallback_for malformed "not-a-version"
+DEVRAIL_TEST_API_FAIL=1 assert_fallback_for api-403 ""
 
 echo "terragrunt release tag fallback regression passed"

@@ -107,10 +107,10 @@ resolver_out="$(docker run --rm \
   -w /workspace \
   "$IMAGE" \
   make _plugins-update 2>&1)" || {
-  echo "FAIL [case2]: _plugins-update failed" >&2
-  echo "$resolver_out" >&2
-  exit 1
-}
+    echo "FAIL [case2]: _plugins-update failed" >&2
+    echo "$resolver_out" >&2
+    exit 1
+  }
 [ -r "$WORKDIR/case2-ws/.devrail.lock" ] || {
   echo "FAIL [case2]: .devrail.lock not written" >&2
   exit 1
@@ -120,17 +120,17 @@ resolver_out="$(docker run --rm \
 docker run --rm \
   -v "$WORKDIR/case2-ws:/ws:ro" "$IMAGE" \
   sh -c 'yq -e ".plugins[0].source" /ws/.devrail.lock | grep -q "case2-fixture$"' || {
-  echo "FAIL [case2]: lockfile source mismatch" >&2
-  cat "$WORKDIR/case2-ws/.devrail.lock" >&2
-  exit 1
-}
+    echo "FAIL [case2]: lockfile source mismatch" >&2
+    cat "$WORKDIR/case2-ws/.devrail.lock" >&2
+    exit 1
+  }
 docker run --rm \
   -v "$WORKDIR/case2-ws:/ws:ro" "$IMAGE" \
   sh -c 'yq -e ".plugins[0].content_hash" /ws/.devrail.lock | grep -q "^sha256:"' || {
-  echo "FAIL [case2]: content_hash missing or wrong format" >&2
-  cat "$WORKDIR/case2-ws/.devrail.lock" >&2
-  exit 1
-}
+    echo "FAIL [case2]: content_hash missing or wrong format" >&2
+    cat "$WORKDIR/case2-ws/.devrail.lock" >&2
+    exit 1
+  }
 
 # --- Case 3: loader cache contains expected name + version + devrail_min ---
 # YAML parsing runs INSIDE the container (mikefarah/yq v4 with strenv);
