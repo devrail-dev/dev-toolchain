@@ -64,7 +64,10 @@ RUN curl -L --proto '=https' --tlsv1.2 -sSf \
 RUN cargo binstall --no-confirm cargo-audit cargo-deny
 
 # === Swift builder stage ===
-# Builds swift-format and SwiftLint from source (no pre-built arm64 Linux binaries)
+# Builds swift-format and SwiftLint from source. SwiftLint 0.58.0 publishes an
+# amd64 Linux binary only, and compiling it under QEMU segfaults (run
+# 50816876858, issue #81). The publish workflow builds linux/arm64 on a native
+# arm64 runner instead of emulating this stage.
 FROM swift:6.4-bookworm AS swift-builder
 RUN git clone --depth 1 --branch 602.0.0 https://github.com/swiftlang/swift-format.git /tmp/swift-format \
     && cd /tmp/swift-format \
